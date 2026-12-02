@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FirstPhotO</title>
+<meta name="description" content="핸드폰 갤러리의 첫 번째 사진과 그 이야기를 올리고, 다른 사람들의 첫 사진을 구경해요.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <h1 class="sr">FirstPhotO</h1>
+  <div class="wrap">
+    <div id="note" class="note" role="status" hidden></div>
+    <div id="stage"></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

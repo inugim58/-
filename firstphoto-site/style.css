@@ -1,0 +1,105 @@
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { background: #FFFFFF; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+@font-face { font-family: "29CM Editorial"; src: url("fonts/29CM-Editorial-300.otf") format("opentype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "29CM Editorial"; src: url("fonts/29CM-Editorial-400.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "29CM Editorial"; src: url("fonts/29CM-Editorial-500.otf") format("opentype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "29CM Editorial"; src: url("fonts/29CM-Editorial-600.otf") format("opentype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "29CM Editorial"; src: url("fonts/29CM-Editorial-700.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "29CM Editorial"; src: url("fonts/29CM-Editorial-800.otf") format("opentype"); font-weight: 800; font-style: normal; font-display: swap; }
+
+/* Layout concept: one square-tile wall in three columns on white; upload, gallery and expanded views are pure grayscale, the logo sits over the bottom rows. Single look by design, so no dark theme. */
+:root {
+  --white: #FFFFFF;
+  --dark: #8F8F8F;
+  --light: #D6D6D6;
+  --gray: #999999;
+  --gray-lite: #E5E5E5;
+  --on: #FFFFFF;
+  --note-ink: #2B2B2B;
+  --err-ink: #6E1B1B;
+  --focus: #2B63D9;
+  --fade: rgba(40, 40, 40, 0.72);
+  --maxw: 640px;
+  --g: 1.4cqw;
+  --rad: max(4px, 0.9cqw);
+  --tile: calc((100cqw - 2 * var(--g)) / 3);
+  --f: "29CM Editorial", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { background: var(--white); color: var(--on); font-family: var(--f); font-weight: 600; font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%; word-break: keep-all; overflow-wrap: break-word; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--white); }
+button, input, textarea { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px; }
+.note { width: min(100%, var(--maxw)); margin: 0 auto 12px; padding: 10px 14px; border-radius: 6px; background: var(--light); color: var(--note-ink); font-size: 14px; font-weight: 500; }
+.note[hidden] { display: none; }
+
+/* board: three square columns */
+.board { container-type: inline-size; position: relative; width: min(100%, var(--maxw)); margin: 0 auto; }
+.col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g); align-content: start; }
+.tile { aspect-ratio: 1; min-width: 0; border-radius: var(--rad); background: var(--light); }
+button.tile, .upl, .back { display: grid; place-items: center; padding: 0; border: 0; color: var(--on); cursor: pointer; }
+button.tile svg, .back svg { width: 100%; height: 100%; }
+@media (hover: hover) { button.tile:hover, .upl:hover, .back:hover { filter: brightness(0.95); } }
+.logo { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: auto; pointer-events: none; }
+
+/* home: the two full-screen design images (1132 x 2394) with one tappable tile at the top left */
+.board.home { width: min(100%, calc((100vh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 0.4728)); width: min(100%, calc((100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 0.4728)); }
+.homeimg { display: block; width: 100%; height: auto; }
+.hit { position: absolute; left: 1.24%; top: 0.585%; width: 31.63%; height: 14.95%; padding: 0; border: 0; border-radius: 1.6%; background: transparent; cursor: pointer; }
+@media (hover: hover) { .hit:hover { background: rgba(0, 0, 0, 0.06); } }
+.home.wait .homeimg { opacity: 0; animation: waitin 0.3s ease 0.8s forwards; }
+@keyframes waitin { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .home.wait .homeimg { animation-duration: 0.01s; } }
+
+/* upload */
+.stack { display: grid; gap: var(--g); }
+.bigdrop { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: var(--rad); background: var(--dark); color: var(--on); cursor: pointer; }
+.bigdrop:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.bigdrop .dropc { display: grid; place-items: center; width: 100%; height: 100%; }
+.bigdrop .dropc svg { width: 24%; height: 24%; }
+.bigdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rows { grid-auto-rows: minmax(var(--tile), auto); }
+.rows > .tile { aspect-ratio: auto; }
+.box { grid-column: span 2; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: max(10px, 2.4cqw); border-radius: var(--rad); background: var(--dark); color: var(--on); font-size: clamp(13px, 3.6cqw, 17px); }
+.box:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.box label { font-size: 0.82em; font-weight: 500; opacity: 0.85; }
+.box .in { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: var(--on); font: inherit; resize: none; outline: none; }
+.box .in::placeholder { color: rgba(255, 255, 255, 0.62); }
+.box textarea.in { min-height: 4.2em; overflow: hidden; line-height: 1.5; }
+.err { display: grid; place-items: center; padding: 8px; color: var(--err-ink); font-size: clamp(12px, 3.2cqw, 15px); font-weight: 600; text-align: center; }
+.back svg { padding: 28%; }
+.back { aspect-ratio: auto; min-height: var(--tile); border-radius: var(--rad); background: var(--light); }
+.upl { container-type: inline-size; min-height: var(--tile); border-radius: var(--rad); background: var(--dark); }
+.upl:disabled { opacity: 0.7; cursor: default; }
+.upl span { font-size: 19cqw; font-weight: 800; letter-spacing: -0.01em; line-height: 1; }
+
+/* gallery */
+.gal .tile { background: var(--gray); }
+.gal .col.dim .tile { background: var(--gray-lite); }
+.photo { position: relative; overflow: hidden; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo::after { content: ""; position: absolute; inset: 0; background: var(--gray-lite); opacity: 0; transition: opacity 0.2s ease; }
+.dim .photo::after { opacity: 0.74; }
+.fade { position: absolute; left: 0; right: 0; bottom: 0; height: calc(100cqw * 0.435); background: linear-gradient(to bottom, rgba(40, 40, 40, 0), var(--fade)); pointer-events: none; }
+.logo-btn { position: absolute; left: 0; bottom: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.logo-btn img { display: block; width: 100%; height: auto; }
+.xrow { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--g); min-height: var(--tile); }
+.xphoto { position: relative; overflow: hidden; padding: 0; border: 0; border-radius: var(--rad); background: var(--gray); cursor: pointer; }
+.xphoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.xtext { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: max(10px, 2.4cqw); border-radius: var(--rad); background: var(--gray); color: var(--on); font-size: clamp(13px, 3.6cqw, 17px); overflow-wrap: anywhere; }
+.xtext p { margin: 0; }
+.xd { font-weight: 800; }
+.xs { white-space: pre-wrap; }
+.xk { font-weight: 800; }
+.xact { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+.xbtn { min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.26); color: var(--on); font-size: 0.9em; font-weight: 700; cursor: pointer; }
+.xq { width: 100%; margin: 0; font-weight: 700; }
+
+#toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 60; max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 999px; background: var(--dark); color: var(--on); font-size: 15px; font-weight: 700; transform: translateX(-50%); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22); }
+#toast[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .photo::after { transition: none; } }
