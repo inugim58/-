@@ -188,6 +188,42 @@
     } finally { if (src.close) src.close(); }
   }
 
+  // ---------- 촬영 날짜 (사진 속 EXIF에서 읽기) ----------
+  async function exifDate(file) {
+    try {
+      const buf = await file.slice(0, 1 << 20).arrayBuffer();
+      const u8 = new Uint8Array(buf);
+      let t = -1;
+      for (let i = 0; i + 10 < u8.length; i++) {
+        if (u8[i] === 0x45 && u8[i + 1] === 0x78 && u8[i + 2] === 0x69 && u8[i + 3] === 0x66 && u8[i + 4] === 0 && u8[i + 5] === 0 &&
+            ((u8[i + 6] === 0x49 && u8[i + 7] === 0x49) || (u8[i + 6] === 0x4d && u8[i + 7] === 0x4d))) { t = i + 6; break; }
+      }
+      if (t < 0) return null;
+      const dv = new DataView(buf, t), le = dv.getUint16(0) === 0x4949;
+      const u16 = (o) => dv.getUint16(o, le), u32 = (o) => dv.getUint32(o, le);
+      const ascii = (o, n) => { let r = ''; for (let k = 0; k < n && dv.getUint8(o + k); k++) r += String.fromCharCode(dv.getUint8(o + k)); return r; };
+      const readIfd = (off) => {
+        const out = {};
+        if (off < 8 || off + 2 > dv.byteLength) return out;
+        const n = u16(off);
+        for (let k = 0; k < n && off + 2 + k * 12 + 12 <= dv.byteLength; k++) {
+          const e = off + 2 + k * 12, tag = u16(e), type = u16(e + 2), cnt = u32(e + 4);
+          if (type === 2) { const vo = cnt > 4 ? u32(e + 8) : e + 8; if (vo + cnt <= dv.byteLength) out[tag] = ascii(vo, cnt); }
+          else if (type === 4) out[tag] = u32(e + 8);
+        }
+        return out;
+      };
+      const ifd0 = readIfd(u32(4));
+      const sub = typeof ifd0[0x8769] === 'number' ? readIfd(ifd0[0x8769]) : {};
+      const raw = sub[0x9003] || sub[0x9004] || ifd0[0x0132] || '';
+      const m = /^(\d{4}):(\d{2}):(\d{2})/.exec(raw);
+      if (!m) return null;
+      const y = +m[1], mo = +m[2], d = +m[3];
+      if (y < 1970 || y > new Date().getFullYear() + 1 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+      return y + '년 ' + mo + '월 ' + d + '일';
+    } catch { return null; }
+  }
+
   // ---------- upload (also used for editing) ----------
   const setErr = (t) => { const e = $('#form-err'); if (e) e.textContent = t || ''; };
   function setBusy() {
@@ -239,7 +275,14 @@
     ev.target.value = '';
     if (!f) return;
     setErr('');
-    try { draft.photo = await processFile(f); }
+    try {
+      const [photo, taken] = await Promise.all([processFile(f), exifDate(f)]);
+      draft.photo = photo;
+      if (taken && (!draft.when.trim() || draft.when === draft.autoWhen)) {
+        draft.when = taken; draft.autoWhen = taken;
+        const wi = $('#when'); if (wi) wi.value = taken;
+      }
+    }
     catch (e) { setErr(e && e.message ? e.message : '사진을 읽지 못했어요. 다른 사진으로 시도해 주세요.'); }
     fillDrop();
   }
@@ -320,7 +363,7 @@
     return h('div', { class: 'xrow', id: 'xrow' },
       h('button', { class: 'xphoto', type: 'button', 'aria-label': '사진 닫기', onclick: () => expand(id) },
         h('img', { src: photoCache.has(id) ? photoUrl(id, 'full', m.updatedAt) : m.thumb, alt: '올라온 첫 사진', 'data-full': id })),
-      h('div', { class: 'xtext' },
+      h('div', { class: 'xtext', onclick: (e) => { if (!e.target.closest('button')) expand(id); } },
         h('p', { class: 'xd', text: whenText(m) }),
         h('p', { class: 'xs', text: m.story }),
         kws.length ? h('p', { class: 'xk', text: kws.map(x => '#' + x).join(' ') }) : null,
@@ -344,6 +387,7 @@
     for (let i = 0; i < totalRows * 3 - n; i++) flow.push(h('div', { class: 'tile' }));
     lastW = window.innerWidth;
     $('#stage').append(h('section', { class: 'board gal', 'aria-label': '갤러리' },
+      h('div', { class: 'exitbar' }, h('button', { class: 'exit-btn', type: 'button', text: '나가기', onclick: () => go('home') })),
       h('div', { class: 'col' + (expandedId ? ' dim' : '') }, flow),
       h('div', { class: 'fade' }),
       h('button', { class: 'logo-btn', type: 'button', 'aria-label': 'FirstPhotO, 처음 화면으로', onclick: () => go('home') },
@@ -379,6 +423,11 @@
     const t = location.hash.slice(1);
     screen = (t === 'gallery' || t === 'upload') ? t : 'home';
     addEventListener('hashchange', onHash);
+    document.addEventListener('click', (e) => {
+      if (!expandedId || screen !== 'gallery') return;
+      if (e.target.closest('.xrow, .photo, .logo-btn, .exit-btn')) return;
+      expandedId = null; confirmDel = false; render();
+    });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && expandedId) { expandedId = null; confirmDel = false; render(); } });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && screen === 'gallery') fetchAll(); });
     addEventListener('resize', () => {
