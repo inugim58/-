@@ -438,8 +438,8 @@
     const ok = h('button', { class: 'welcome-ok', type: 'button', text: '확인', onclick: close });
     const back = h('div', { class: 'welcome-back' },
       h('div', { class: 'welcome', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'welcome-t' },
-        h('h2', { id: 'welcome-t', text: 'FirstPhotO' }),
-        h('p', { text: 'FirstPhotO는 핸드폰 갤러리 속 최초의 사진들을 수집하는 사이트입니다.' }),
+        h('h2', { id: 'welcome-t', text: 'FirstPhoto' }),
+        h('p', { text: 'FirstPhoto는 핸드폰 갤러리 속 최초의 사진들을 수집하는 사이트입니다.' }),
         h('p', { text: '다른 사람들의 사진을 보기 위해서는 사진을 업로드 해주셔야 합니다.' }),
         ok));
     document.body.append(back);
