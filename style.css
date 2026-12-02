@@ -90,10 +90,10 @@ button.tile svg, .back svg { width: 100%; height: 100%; }
 .fade { position: absolute; left: 0; right: 0; bottom: 0; height: calc(100cqw * 0.435); background: linear-gradient(to bottom, rgba(40, 40, 40, 0), var(--fade)); pointer-events: none; }
 .logo-btn { position: absolute; left: 0; bottom: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
 .logo-btn img { display: block; width: 100%; height: auto; }
-.xrow { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--g); min-height: var(--tile); }
-.xphoto { position: relative; aspect-ratio: 1; overflow: hidden; padding: 0; border: 0; border-radius: var(--rad); background: var(--gray); cursor: pointer; }
+.xrow { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g); min-height: var(--tile); }
+.xphoto { grid-column: span 2; position: relative; aspect-ratio: 1; overflow: hidden; padding: 0; border: 0; border-radius: var(--rad); background: var(--gray); cursor: pointer; }
 .xphoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.xtext { min-height: 0; contain: size; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: max(10px, 2.4cqw); border-radius: var(--rad); background: var(--gray); color: var(--on); font-size: clamp(13px, 3.6cqw, 17px); overflow-wrap: anywhere; }
+.xtext { grid-column: 3; min-height: 0; contain: size; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: max(10px, 2.4cqw); border-radius: var(--rad); background: var(--gray); color: var(--on); font-size: clamp(13px, 3.6cqw, 17px); overflow-wrap: anywhere; }
 .xtext p { margin: 0; }
 .xd { font-weight: 800; }
 .xs { white-space: pre-wrap; }
