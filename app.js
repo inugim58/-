@@ -387,7 +387,10 @@
     });
     render();
 
-    if (!window.supabase || !cfg.url || !cfg.key || /여기에/.test(cfg.url + cfg.key)) {
+    if (!window.supabase) {
+      loaded = true; setNote('연결 도구(Supabase 라이브러리)를 불러오지 못했어요. 인터넷 연결이나 광고 차단 설정을 확인해 주세요.'); refresh(); return;
+    }
+    if (!cfg.url || !cfg.key || /여기에/.test(cfg.url + cfg.key)) {
       loaded = true; setNote('config.js에 Supabase 주소와 공개용 키를 넣어 주세요.'); refresh(); return;
     }
     sb = window.supabase.createClient(cfg.url, cfg.key);
