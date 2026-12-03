@@ -383,15 +383,12 @@
     const boardW = Math.min(window.innerWidth - 32, 640);
     const g = boardW * 0.014, tile = (boardW - 2 * g) / 3;
     const rowsFill = Math.ceil(window.innerHeight / (tile + g));
-    const totalRows = Math.max(Math.ceil(n / 3) + 2, rowsFill);
+    const totalRows = Math.max(Math.ceil(n / 3) + 1, rowsFill);
     for (let i = 0; i < totalRows * 3 - n; i++) flow.push(h('div', { class: 'tile' }));
     lastW = window.innerWidth;
     $('#stage').append(h('section', { class: 'board gal', 'aria-label': '갤러리' },
       h('div', { class: 'exitbar' }, h('button', { class: 'exit-btn', type: 'button', text: '나가기', onclick: () => go('home') })),
-      h('div', { class: 'col' + (expandedId ? ' dim' : '') }, flow),
-      h('div', { class: 'fade' }),
-      h('button', { class: 'logo-btn', type: 'button', 'aria-label': 'FirstPhotO, 처음 화면으로', onclick: () => go('home') },
-        h('img', { src: 'img/logo2.png', alt: '', width: 1131, height: 492 }))));
+      h('div', { class: 'col' + (expandedId ? ' dim' : '') }, flow)));
   }
 
   // ---------- data (Supabase) ----------
@@ -453,7 +450,7 @@
     addEventListener('hashchange', onHash);
     document.addEventListener('click', (e) => {
       if (!expandedId || screen !== 'gallery') return;
-      if (e.target.closest('.xrow, .photo, .logo-btn, .exit-btn')) return;
+      if (e.target.closest('.xrow, .photo, .exit-btn')) return;
       expandedId = null; confirmDel = false; render();
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && expandedId) { expandedId = null; confirmDel = false; render(); } });
